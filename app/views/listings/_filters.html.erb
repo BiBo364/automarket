@@ -1,0 +1,79 @@
+<%# locals: (search:) %>
+<%= form_with url: listings_path, method: :get, scope: :search, class: "card card-body shadow-sm gap-3",
+              data: { controller: "make-models geolocation" } do |f| %>
+  <div>
+    <%= f.label :q, "Keyword", class: "form-label fw-semibold small" %>
+    <%= f.search_field :q, value: search.q, class: "form-control", placeholder: "Model, title…" %>
+  </div>
+
+  <div>
+    <%= f.label :make, "Make", class: "form-label fw-semibold small" %>
+    <%= f.select :make, Make.alphabetical.pluck(:name, :slug), { include_blank: "Any make", selected: search.make },
+                 class: "form-select", data: { make_models_target: "make", action: "change->make-models#load" } %>
+  </div>
+  <div>
+    <%= f.label :car_model_id, "Model", class: "form-label fw-semibold small" %>
+    <%= f.select :car_model_id, grouped_options_for_select(car_model_options(search.make), search.car_model_id),
+                 { include_blank: "Any model" }, class: "form-select", data: { make_models_target: "model" } %>
+  </div>
+
+  <fieldset>
+    <legend class="form-label fw-semibold small">Price (₫)</legend>
+    <div class="d-flex gap-2">
+      <%= f.label :min_price, "Minimum price", class: "visually-hidden" %>
+      <%= f.select :min_price, price_options, { include_blank: "Min", selected: search.min_price }, class: "form-select form-select-sm" %>
+      <%= f.label :max_price, "Maximum price", class: "visually-hidden" %>
+      <%= f.select :max_price, price_options, { include_blank: "Max", selected: search.max_price }, class: "form-select form-select-sm" %>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="form-label fw-semibold small">Year</legend>
+    <div class="d-flex gap-2">
+      <%= f.label :min_year, "From year", class: "visually-hidden" %>
+      <%= f.select :min_year, year_options, { include_blank: "From", selected: search.min_year }, class: "form-select form-select-sm" %>
+      <%= f.label :max_year, "To year", class: "visually-hidden" %>
+      <%= f.select :max_year, year_options, { include_blank: "To", selected: search.max_year }, class: "form-select form-select-sm" %>
+    </div>
+  </fieldset>
+
+  <div class="row g-2">
+    <div class="col-6">
+      <%= f.label :fuel_type, "Fuel", class: "form-label fw-semibold small" %>
+      <%= f.select :fuel_type, enum_options(Listing.fuel_types), { include_blank: "Any", selected: search.fuel_type }, class: "form-select form-select-sm" %>
+    </div>
+    <div class="col-6">
+      <%= f.label :transmission, "Gearbox", class: "form-label fw-semibold small" %>
+      <%= f.select :transmission, enum_options(Listing.transmissions), { include_blank: "Any", selected: search.transmission }, class: "form-select form-select-sm" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :body_type, "Body type", class: "form-label fw-semibold small" %>
+    <%= f.select :body_type, enum_options(Listing.body_types), { include_blank: "Any", selected: search.body_type }, class: "form-select" %>
+  </div>
+  <div>
+    <%= f.label :city, "City", class: "form-label fw-semibold small" %>
+    <%= f.select :city, Listing::CITIES.keys, { include_blank: "All cities", selected: search.city }, class: "form-select" %>
+  </div>
+
+  <fieldset class="border-top pt-3">
+    <legend class="form-label fw-semibold small">Distance</legend>
+    <div class="d-flex gap-2 mb-2">
+      <%= f.label :near_city, "Near city", class: "visually-hidden" %>
+      <%= f.select :near_city, Listing::CITIES.keys, { include_blank: "Near…", selected: search.near_city }, class: "form-select form-select-sm" %>
+      <%= f.label :radius_km, "Radius", class: "visually-hidden" %>
+      <%= f.select :radius_km, ListingSearch::RADII.map { |r| [ "#{r} km", r ] }, { selected: search.radius_km }, class: "form-select form-select-sm w-auto" %>
+    </div>
+    <%= f.hidden_field :lat, value: search.lat, data: { geolocation_target: "lat" } %>
+    <%= f.hidden_field :lng, value: search.lng, data: { geolocation_target: "lng" } %>
+    <button type="button" class="btn btn-outline-secondary btn-sm w-100" data-action="geolocation#locate" data-geolocation-target="button">
+      <i class="bi bi-crosshair" aria-hidden="true"></i> <%= search.lat.present? ? "Using your location" : "Use my location" %>
+    </button>
+  </fieldset>
+
+  <%= f.hidden_field :sort, value: search.sort %>
+  <div class="d-grid gap-2">
+    <%= f.submit "Apply filters", class: "btn btn-primary", name: nil %>
+    <% if search.active_filters? %><%= link_to "Clear filters", listings_path, class: "btn btn-link btn-sm" %><% end %>
+  </div>
+<% end %>

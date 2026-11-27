@@ -1,0 +1,109 @@
+<%# locals: (listing:) %>
+<%= form_with model: listing, class: "card card-body shadow-sm", data: { controller: "make-models" } do |f| %>
+  <% if listing.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <h2 class="h6">Please fix <%= pluralize(listing.errors.count, "problem") %>:</h2>
+      <ul class="mb-0">
+        <% listing.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+        <% listing.photos.select { |p| p.errors.any? }.flat_map { |p| p.errors.full_messages }.uniq.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <%= f.label :title, class: "form-label" %>
+      <%= f.text_field :title, class: "form-control", required: true, maxlength: 120, placeholder: "Toyota Vios 1.5G CVT 2021" %>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="make_filter">Make</label>
+      <select id="make_filter" class="form-select" data-make-models-target="make" data-action="change->make-models#load">
+        <option value="">Choose a make…</option>
+        <% Make.alphabetical.each do |make| %>
+          <option value="<%= make.slug %>" <%= "selected" if listing.car_model&.make_id == make.id %>><%= make.name %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :car_model_id, "Model", class: "form-label" %>
+      <%= f.select :car_model_id, grouped_options_for_select(car_model_options(listing.car_model&.make&.slug), listing.car_model_id),
+                   { include_blank: "Choose a model…" }, class: "form-select", required: true, data: { make_models_target: "model" } %>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <%= f.label :year, class: "form-label" %>
+      <%= f.select :year, year_options, {}, class: "form-select" %>
+    </div>
+    <div class="col-6 col-md-3">
+      <%= f.label :mileage_km, "Mileage (km)", class: "form-label" %>
+      <%= f.number_field :mileage_km, class: "form-control", min: 0, step: 1, required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :price, "Price (₫)", class: "form-label" %>
+      <%= f.number_field :price, class: "form-control", min: 1, step: 1_000_000, required: true, placeholder: "450000000" %>
+      <div class="form-text">Whole VND, e.g. 450000000 for 450 million.</div>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :fuel_type, "Fuel", class: "form-label" %>
+      <%= f.select :fuel_type, enum_options(Listing.fuel_types), {}, class: "form-select" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :transmission, "Gearbox", class: "form-label" %>
+      <%= f.select :transmission, enum_options(Listing.transmissions), {}, class: "form-select" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :body_type, class: "form-label" %>
+      <%= f.select :body_type, enum_options(Listing.body_types), {}, class: "form-select" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :color, "Colour", class: "form-label" %>
+      <%= f.text_field :color, class: "form-control", maxlength: 40 %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :city, class: "form-label" %>
+      <%= f.select :city, Listing::CITIES.keys, { include_blank: "Choose a city…" }, class: "form-select", required: true %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :address, "Street address", class: "form-label" %>
+      <%= f.text_field :address, class: "form-control", maxlength: 255, placeholder: "Optional — used for the map" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :description, class: "form-label" %>
+      <%= f.text_area :description, rows: 5, class: "form-control", maxlength: 5000 %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :photo_files, "Photos (JPG, PNG or WebP, up to 5 MB each, #{Listing::MAX_PHOTOS} max)", class: "form-label" %>
+      <%= f.file_field :photo_files, multiple: true, accept: "image/jpeg,image/png,image/webp", class: "form-control" %>
+      <% if listing.photos.any?(&:persisted?) %>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <% listing.photos.select(&:persisted?).each do |photo| %>
+            <figure id="<%= dom_id(photo) %>" class="position-relative mb-0">
+              <%= image_tag photo.image.url, alt: "Photo #{photo.position + 1}", class: "rounded border object-fit-cover", width: 120, height: 90 %>
+              <%= button_to listing_photo_path(listing, photo), method: :delete, class: "btn btn-sm btn-danger position-absolute top-0 end-0 m-1",
+                            aria: { label: "Remove photo #{photo.position + 1}" }, form: { data: { turbo_stream: true } } do %>
+                <i class="bi bi-x" aria-hidden="true"></i>
+              <% end %>
+            </figure>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :status, class: "form-label" %>
+      <%= f.select :status, enum_options(Listing.statuses), {}, class: "form-select" %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", (listing.persisted? ? listing : dealer_dashboard_path), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

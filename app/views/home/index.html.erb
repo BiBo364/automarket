@@ -1,0 +1,84 @@
+<% meta title: "Used cars for sale in Vietnam", description: ApplicationHelper::DEFAULT_DESCRIPTION %>
+
+<section class="hero text-white py-5 mb-4">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <h1 class="display-5 fw-bold">Find your next car</h1>
+        <p class="lead mb-4">Thousands of used cars from verified dealers across Vietnam — with price history and price-drop alerts.</p>
+        <%# React island: live results from /api/v1/listings while typing. The plain form below works without JS. %>
+        <div data-react-component="QuickSearch" data-props="<%= { listingsUrl: listings_path, placeholderUrl: image_path("car-placeholder.svg") }.to_json %>"></div>
+        <%= form_with url: listings_path, method: :get, scope: :search, class: "d-flex gap-2 mt-2 react-fallback", role: "search" do |f| %>
+          <%= f.label :q, "Search cars", class: "visually-hidden" %>
+          <%= f.search_field :q, class: "form-control form-control-lg", placeholder: "Try “Vios 2021” or “Ford Ranger”" %>
+          <%= f.submit "Search", class: "btn btn-warning btn-lg", name: nil %>
+        <% end %>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="card text-body shadow">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Quick filters</h2>
+            <%= form_with url: listings_path, method: :get, scope: :search, class: "row g-2" do |f| %>
+              <div class="col-6">
+                <%= f.label :make, "Make", class: "form-label small" %>
+                <%= f.select :make, Make.alphabetical.pluck(:name, :slug), { include_blank: "Any make" }, class: "form-select" %>
+              </div>
+              <div class="col-6">
+                <%= f.label :body_type, "Body type", class: "form-label small" %>
+                <%= f.select :body_type, enum_options(Listing.body_types), { include_blank: "Any" }, class: "form-select" %>
+              </div>
+              <div class="col-6">
+                <%= f.label :max_price, "Max price", class: "form-label small" %>
+                <%= f.select :max_price, price_options, { include_blank: "No limit" }, class: "form-select" %>
+              </div>
+              <div class="col-6">
+                <%= f.label :city, "City", class: "form-label small" %>
+                <%= f.select :city, Listing::CITIES.keys, { include_blank: "All cities" }, class: "form-select" %>
+              </div>
+              <div class="col-12 d-grid mt-3"><%= f.submit "Show cars", class: "btn btn-primary", name: nil %></div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <% if @featured.any? %>
+    <section class="mb-5" aria-labelledby="featured-heading">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 id="featured-heading" class="h4 mb-0"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> Featured cars</h2>
+        <%= link_to "See all", listings_path, class: "small" %>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        <% @featured.each do |listing| %>
+          <div class="col"><%= render "listings/card", listing: listing %></div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="mb-5" aria-labelledby="makes-heading">
+    <h2 id="makes-heading" class="h4 mb-3">Browse by make</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <% @makes.each do |make| %>
+        <%= link_to listings_path(search: { make: make.slug }), class: "btn btn-outline-secondary" do %>
+          <%= make.name %> <span class="badge text-bg-light border"><%= make.listings_count %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section aria-labelledby="latest-heading">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <h2 id="latest-heading" class="h4 mb-0">Just listed</h2>
+      <%= link_to "Browse all cars", listings_path, class: "small" %>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+      <% @latest.each do |listing| %>
+        <div class="col"><%= render "listings/card", listing: listing %></div>
+      <% end %>
+    </div>
+  </section>
+</div>

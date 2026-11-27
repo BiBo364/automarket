@@ -1,0 +1,37 @@
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons';
+@import 'leaflet/dist/leaflet';
+
+.hero {
+  background: linear-gradient(135deg, #0b3d91 0%, #0d6efd 60%, #3d8bfd 100%);
+}
+
+.listing-card {
+  transition: transform .15s ease, box-shadow .15s ease;
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-2px);
+    box-shadow: $box-shadow !important;
+  }
+}
+
+.quick-search-results {
+  z-index: 1050;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.listing-map {
+  height: 280px;
+}
+
+.specs dd {
+  margin-bottom: .5rem;
+}
+
+// Visible keyboard focus everywhere (accessibility).
+:focus-visible {
+  outline: 3px solid rgba($primary, .5);
+  outline-offset: 2px;
+}

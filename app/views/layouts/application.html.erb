@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= page_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= page_description %>">
+    <% if content_for?(:meta_noindex) %>
+      <meta name="robots" content="noindex">
+    <% end %>
+    <link rel="canonical" href="<%= content_for(:meta_canonical).presence || request.base_url + request.path %>">
+    <meta property="og:site_name" content="<%= ApplicationHelper::SITE_NAME %>">
+    <meta property="og:title" content="<%= page_title %>">
+    <meta property="og:description" content="<%= page_description %>">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<%= request.original_url %>">
+    <% if content_for?(:meta_image) %>
+      <meta property="og:image" content="<%= content_for(:meta_image) %>">
+      <meta name="twitter:card" content="summary_large_image">
+    <% end %>
+    <meta name="theme-color" content="#0d6efd">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#main">Skip to content</a>
+    <%= render "layouts/navbar" %>
+
+    <main id="main" class="flex-grow-1" tabindex="-1">
+      <div class="container pt-3" aria-live="polite">
+        <% flash.each do |type, message| %>
+          <div class="alert alert-<%= type == "alert" ? "danger" : "success" %> alert-dismissible fade show" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      </div>
+      <%= yield %>
+    </main>
+
+    <footer class="border-top bg-white mt-5 py-4">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 small text-body-secondary">
+        <span>&copy; <%= Date.current.year %> AutoMarket — portfolio project (Ruby on Rails).</span>
+        <nav aria-label="Footer" class="d-flex gap-3">
+          <%= link_to "Browse cars", listings_path, class: "link-secondary" %>
+          <%= link_to "API", api_v1_listings_path, class: "link-secondary" %>
+          <%= link_to "Sitemap", sitemap_path, class: "link-secondary" %>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

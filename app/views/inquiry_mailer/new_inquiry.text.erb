@@ -1,0 +1,8 @@
+New inquiry for <%= @listing.title %>
+
+<%= @inquiry.name %> (<%= @inquiry.email %><%= ", #{@inquiry.phone}" if @inquiry.phone.present? %>) wrote:
+
+<%= @inquiry.message %>
+
+Reply to this email to answer the buyer directly.
+Listing: <%= listing_url(@listing) %>

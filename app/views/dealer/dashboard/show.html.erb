@@ -1,0 +1,104 @@
+<% meta title: "Dealer dashboard", noindex: true %>
+<div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0"><%= current_user.display_name %> — dashboard</h1>
+    <%= link_to new_listing_path, class: "btn btn-primary" do %><i class="bi bi-plus-lg" aria-hidden="true"></i> New listing<% end %>
+  </div>
+
+  <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+    <% { "Published" => @stats[:published], "Sold" => @stats[:sold], "Total views" => number_with_delimiter(@stats[:views]),
+         "Saved by buyers" => @stats[:favorites], "Unread inquiries" => @stats[:unread_inquiries] }.each do |label, value| %>
+      <div class="col">
+        <div class="card card-body shadow-sm h-100">
+          <div class="small text-body-secondary"><%= label %></div>
+          <div class="fs-3 fw-bold"><%= value %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="card card-body shadow-sm h-100">
+        <h2 class="h6">Inquiries — last 30 days</h2>
+        <%= column_chart @inquiries_per_day, height: "240px", colors: [ "#0d6efd" ], empty: "No inquiries yet" %>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-body shadow-sm h-100">
+        <h2 class="h6">Most viewed listings</h2>
+        <%= bar_chart @views_by_listing.map { |title, views| [ title.truncate(28), views ] }, height: "240px",
+                      colors: [ "#198754" ], empty: "No views yet" %>
+      </div>
+    </div>
+  </div>
+
+  <section class="card shadow-sm mb-4" aria-labelledby="my-listings">
+    <div class="card-header bg-white"><h2 id="my-listings" class="h6 mb-0">My listings</h2></div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Car</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">Saves</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <% @listings.each do |listing| %>
+            <tr>
+              <td>
+                <%= link_to listing.title, listing %>
+                <% if listing.featured? %><span class="badge text-bg-warning ms-1">Featured</span><% end %>
+                <div class="small text-body-secondary"><%= listing.car_model.full_name %> · <%= listing.year %></div>
+              </td>
+              <td class="text-nowrap"><%= vnd(listing.price) %></td>
+              <td><%= status_badge(listing) %></td>
+              <td class="text-end"><%= listing.views_count %></td>
+              <td class="text-end"><%= listing.favorites_count %></td>
+              <td class="text-end"><%= link_to "Edit", edit_listing_path(listing), class: "btn btn-sm btn-outline-secondary" %></td>
+            </tr>
+          <% end %>
+          <% if @listings.empty? %>
+            <tr><td colspan="6" class="text-center py-4">No listings yet — <%= link_to "post your first car", new_listing_path %>.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @pagy.pages > 1 %><div class="card-footer bg-white d-flex justify-content-center"><%== pagy_bootstrap_nav(@pagy) %></div><% end %>
+  </section>
+
+  <div class="row g-3">
+    <section id="inquiries" class="col-lg-8" aria-labelledby="inq-heading">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><h2 id="inq-heading" class="h6 mb-0">Latest inquiries</h2></div>
+        <ul class="list-group list-group-flush">
+          <% @inquiries.each do |inquiry| %>
+            <li class="list-group-item <%= "bg-primary-subtle" unless inquiry.read_at %>">
+              <div class="d-flex justify-content-between gap-2">
+                <div>
+                  <strong><%= inquiry.name %></strong> about <%= link_to inquiry.listing.title, inquiry.listing %>
+                  <div class="small text-body-secondary">
+                    <%= mail_to inquiry.email %><%= " · #{inquiry.phone}" if inquiry.phone.present? %> · <%= time_ago_in_words(inquiry.created_at) %> ago
+                  </div>
+                  <p class="mb-0 mt-1"><%= inquiry.message.truncate(180) %></p>
+                </div>
+                <%= button_to (inquiry.read_at ? "Mark unread" : "Mark read"), dealer_inquiry_path(inquiry), method: :patch,
+                              params: { read: (inquiry.read_at ? "0" : "1") }, class: "btn btn-sm btn-outline-secondary text-nowrap" %>
+              </div>
+            </li>
+          <% end %>
+          <% if @inquiries.empty? %><li class="list-group-item text-body-secondary">No inquiries yet.</li><% end %>
+        </ul>
+      </div>
+    </section>
+    <section class="col-lg-4" aria-labelledby="pay-heading">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><h2 id="pay-heading" class="h6 mb-0">Featured payments</h2></div>
+        <ul class="list-group list-group-flush">
+          <% @payments.each do |payment| %>
+            <li class="list-group-item small d-flex justify-content-between">
+              <span><%= payment.listing.title.truncate(30) %><br><span class="text-body-secondary"><%= l(payment.created_at, format: :short) %></span></span>
+              <span class="text-end"><%= vnd(payment.amount) %><br><span class="badge <%= payment.paid? ? "text-bg-success" : "text-bg-light border" %>"><%= payment.status %></span></span>
+            </li>
+          <% end %>
+          <% if @payments.empty? %><li class="list-group-item small text-body-secondary">Feature a listing to appear at the top of search results.</li><% end %>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>

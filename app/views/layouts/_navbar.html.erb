@@ -1,0 +1,51 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top" aria-label="Main">
+  <div class="container">
+    <%= link_to root_path, class: "navbar-brand fw-bold d-flex align-items-center gap-2" do %>
+      <i class="bi bi-car-front-fill text-primary fs-4" aria-hidden="true"></i> AutoMarket
+    <% end %>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><%= nav_link "Browse cars", listings_path %></li>
+        <% if user_signed_in? %>
+          <li class="nav-item"><%= nav_link "Saved", favorites_path %></li>
+          <% if can?(:read, :dealer_dashboard) %>
+            <li class="nav-item"><%= nav_link "Dealer dashboard", dealer_dashboard_path %></li>
+          <% end %>
+          <% if current_user.admin? %>
+            <li class="nav-item"><%= nav_link "Admin", admin_root_path %></li>
+          <% end %>
+        <% end %>
+      </ul>
+
+      <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center">
+        <% if user_signed_in? %>
+          <% if can?(:create, Listing) %>
+            <%= link_to new_listing_path, class: "btn btn-primary btn-sm" do %>
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Sell a car
+            <% end %>
+          <% end %>
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+              <i class="bi bi-person-circle" aria-hidden="true"></i> <%= current_user.name %>
+              <span class="badge text-bg-light border"><%= current_user.role %></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><%= link_to "Account settings", edit_user_registration_path, class: "dropdown-item" %></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
+            </ul>
+          </div>
+        <% else %>
+          <%= link_to "Sign in", new_user_session_path, class: "btn btn-outline-primary btn-sm" %>
+          <%= link_to "Create account", new_user_registration_path, class: "btn btn-primary btn-sm" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</nav>

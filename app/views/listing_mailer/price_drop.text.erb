@@ -1,0 +1,6 @@
+Good news, <%= @user.name %>!
+
+A car you saved just got cheaper: <%= @listing.title %>
+<%= vnd(@old_price) %> -> <%= vnd(@new_price) %> (<%= vnd(@old_price - @new_price) %> less)
+
+<%= listing_url(@listing) %>

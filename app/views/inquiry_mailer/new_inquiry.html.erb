@@ -1,0 +1,5 @@
+<h2>New inquiry for <%= @listing.title %></h2>
+<p><strong><%= @inquiry.name %></strong> (<%= @inquiry.email %><%= ", #{@inquiry.phone}" if @inquiry.phone.present? %>) wrote:</p>
+<blockquote style="border-left:3px solid #ccc;padding-left:12px;color:#333"><%= simple_format(@inquiry.message) %></blockquote>
+<p>Reply to this email to answer the buyer directly.</p>
+<p><%= link_to "View listing", listing_url(@listing) %> · <%= link_to "Open dealer dashboard", dealer_dashboard_url %></p>

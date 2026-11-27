@@ -1,0 +1,22 @@
+<%# locals: (listing:) %>
+<div class="d-grid gap-2">
+  <%= link_to edit_listing_path(listing), class: "btn btn-outline-primary" do %>
+    <i class="bi bi-pencil" aria-hidden="true"></i> Edit listing
+  <% end %>
+  <% if listing.published? %>
+    <%= button_to listing_payments_path(listing), class: "btn btn-warning w-100", form: { data: { turbo: false } } do %>
+      <i class="bi bi-star" aria-hidden="true"></i>
+      <%= listing.featured? ? "Extend featured" : "Feature this car" %> — <%= vnd(Rails.configuration.x.stripe.feature_price) %> / <%= Rails.configuration.x.stripe.feature_days %> days
+    <% end %>
+    <% if listing.featured? %>
+      <p class="small text-body-secondary mb-0">Featured until <%= l(listing.featured_until, format: :long) %>.</p>
+    <% end %>
+    <%= button_to "Mark as sold", listing_path(listing), method: :patch, params: { listing: { status: "sold" } },
+                  class: "btn btn-outline-secondary w-100", form: { data: { turbo_confirm: "Mark this car as sold?" } } %>
+  <% elsif listing.draft? %>
+    <%= button_to "Publish now", listing_path(listing), method: :patch, params: { listing: { status: "published" } },
+                  class: "btn btn-success w-100" %>
+  <% end %>
+  <%= button_to "Delete", listing_path(listing), method: :delete, class: "btn btn-link text-danger w-100",
+                form: { data: { turbo_confirm: "Delete this listing permanently?" } } %>
+</div>

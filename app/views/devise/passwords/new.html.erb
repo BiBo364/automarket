@@ -1,0 +1,15 @@
+<% meta title: "Reset password", noindex: true %>
+<div class="container" style="max-width: 460px">
+  <div class="card card-body shadow-sm p-4">
+    <h1 class="h4 mb-3">Forgot your password?</h1>
+    <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "vstack gap-3" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+      <div>
+        <%= f.label :email, class: "form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+      </div>
+      <%= f.submit "Email me reset instructions", class: "btn btn-primary" %>
+    <% end %>
+    <%= render "devise/shared/links" %>
+  </div>
+</div>

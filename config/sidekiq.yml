@@ -1,0 +1,5 @@
+# Sidekiq worker: `bundle exec sidekiq -C config/sidekiq.yml`
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5) %>
+:queues:
+  - [mailers, 2]
+  - [default, 1]

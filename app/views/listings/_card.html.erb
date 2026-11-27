@@ -1,0 +1,29 @@
+<%# locals: (listing:) %>
+<article class="card h-100 shadow-sm listing-card">
+  <%# Card markup is cached per listing; the per-user favourite button stays outside the cache. %>
+  <% cache listing do %>
+    <div class="ratio ratio-4x3 bg-light rounded-top overflow-hidden">
+      <%= image_tag listing_image_url(listing), alt: listing.title, loading: "lazy", class: "object-fit-cover w-100 h-100" %>
+    </div>
+    <% if listing.featured? %>
+      <span class="badge text-bg-warning position-absolute top-0 start-0 m-2"><i class="bi bi-star-fill" aria-hidden="true"></i> Featured</span>
+    <% elsif listing.sold? %>
+      <span class="badge text-bg-secondary position-absolute top-0 start-0 m-2">Sold</span>
+    <% end %>
+    <div class="card-body d-flex flex-column">
+      <h3 class="h6 card-title mb-1">
+        <%= link_to listing.title, listing, class: "stretched-link text-decoration-none text-body" %>
+      </h3>
+      <p class="fs-5 fw-bold text-primary mb-2"><%= vnd(listing.price) %></p>
+      <ul class="list-inline small text-body-secondary mb-0 mt-auto">
+        <li class="list-inline-item"><i class="bi bi-calendar3" aria-hidden="true"></i> <%= listing.year %></li>
+        <li class="list-inline-item"><i class="bi bi-speedometer2" aria-hidden="true"></i> <%= km(listing.mileage_km) %></li>
+        <li class="list-inline-item"><i class="bi bi-gear" aria-hidden="true"></i> <%= listing.transmission.humanize %></li>
+        <li class="list-inline-item"><i class="bi bi-geo-alt" aria-hidden="true"></i> <%= listing.city %></li>
+      </ul>
+    </div>
+  <% end %>
+  <div class="position-absolute top-0 end-0 m-2 z-2">
+    <%= render "favorites/button", listing: listing, compact: true %>
+  </div>
+</article>

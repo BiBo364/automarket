@@ -1,0 +1,140 @@
+<% meta title: "#{@listing.title} — #{vnd(@listing.price)}",
+        description: "#{@listing.year} #{@listing.car_model.full_name}, #{km(@listing.mileage_km)}, #{@listing.transmission.humanize.downcase}, #{@listing.city}. #{@listing.description.to_s.truncate(110)}",
+        image: (@photos.first && @photos.first.image.url), canonical: listing_url(@listing),
+        noindex: !@listing.published? %>
+<% content_for(:head) { listing_json_ld(@listing) } %>
+
+<div class="container">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><%= link_to "Cars", listings_path %></li>
+      <li class="breadcrumb-item"><%= link_to @listing.car_model.make.name, listings_path(search: { make: @listing.car_model.make.slug }) %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @listing.car_model.name %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <% if @photos.any? %>
+        <div id="gallery" class="carousel slide rounded overflow-hidden shadow-sm bg-dark" aria-label="Photos">
+          <div class="carousel-inner">
+            <% @photos.each_with_index do |photo, i| %>
+              <div class="carousel-item <%= "active" if i.zero? %>">
+                <div class="ratio ratio-16x9">
+                  <%= image_tag photo.image.url, alt: "#{@listing.title} — photo #{i + 1} of #{@photos.size}", class: "object-fit-contain w-100 h-100",
+                                loading: (i.zero? ? "eager" : "lazy") %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          <% if @photos.size > 1 %>
+            <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous photo</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next photo</span>
+            </button>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="ratio ratio-16x9 rounded overflow-hidden"><%= image_tag "car-placeholder.svg", alt: "", class: "object-fit-cover" %></div>
+      <% end %>
+
+      <section class="card card-body shadow-sm mt-4" aria-labelledby="specs-heading">
+        <h2 id="specs-heading" class="h5">Specifications</h2>
+        <dl class="row mb-0 specs">
+          <% { "Make" => @listing.car_model.make.name, "Model" => @listing.car_model.name, "Year" => @listing.year,
+               "Mileage" => km(@listing.mileage_km), "Fuel" => @listing.fuel_type.humanize, "Gearbox" => @listing.transmission.humanize,
+               "Body type" => @listing.body_type.humanize, "Colour" => @listing.color.presence || "—",
+               "Location" => [ @listing.address, @listing.city ].compact_blank.join(", ") }.each do |label, value| %>
+            <dt class="col-5 col-sm-3 text-body-secondary fw-normal"><%= label %></dt>
+            <dd class="col-7 col-sm-3"><%= value %></dd>
+          <% end %>
+        </dl>
+      </section>
+
+      <% if @listing.description.present? %>
+        <section class="card card-body shadow-sm mt-4" aria-labelledby="desc-heading">
+          <h2 id="desc-heading" class="h5">Description</h2>
+          <%= simple_format(@listing.description, class: "mb-2") %>
+        </section>
+      <% end %>
+
+      <% if @price_changes.any? %>
+        <section class="card card-body shadow-sm mt-4" aria-labelledby="price-heading">
+          <h2 id="price-heading" class="h5">Price history</h2>
+          <% points = { (@listing.published_at || @listing.created_at) => @price_changes.first.old_price }
+             @price_changes.each { |c| points[c.created_at] = c.new_price } %>
+          <%= line_chart points, curve: false, suffix: " ₫", thousands: ".", height: "220px", min: nil,
+                         library: { plugins: { legend: { display: false } } } %>
+          <ul class="list-unstyled small mb-0 mt-2">
+            <% @price_changes.reverse_each do |change| %>
+              <li><%= l(change.created_at.to_date, format: :long) %>: <%= vnd(change.old_price) %> → <strong><%= vnd(change.new_price) %></strong>
+                <span class="<%= change.drop? ? "text-success" : "text-danger" %>">(<%= change.percent.positive? ? "+" : "" %><%= change.percent %>%)</span></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <% if @listing.located? %>
+        <section class="card card-body shadow-sm mt-4" aria-labelledby="map-heading">
+          <h2 id="map-heading" class="h5">Location</h2>
+          <div class="listing-map rounded" data-controller="map" data-map-lat-value="<%= @listing.latitude %>"
+               data-map-lng-value="<%= @listing.longitude %>" data-map-label-value="<%= @listing.city %>"
+               role="img" aria-label="Map showing the car's location in <%= @listing.city %>"></div>
+        </section>
+      <% end %>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card card-body shadow-sm position-sticky" style="top: 80px">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <h1 class="h4 mb-1"><%= @listing.title %></h1>
+          <%= status_badge(@listing) unless @listing.published? %>
+        </div>
+        <p class="display-6 fw-bold text-primary mb-1"><%= vnd(@listing.price) %></p>
+        <% if (drop = @listing.last_price_drop) %>
+          <p class="text-success small mb-2"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Price dropped <%= vnd(drop.old_price - drop.new_price) %></p>
+        <% end %>
+        <p class="small text-body-secondary mb-3">
+          <i class="bi bi-eye" aria-hidden="true"></i> <%= pluralize(@listing.views_count, "view") %> ·
+          listed <%= time_ago_in_words(@listing.published_at || @listing.created_at) %> ago
+          <% if @listing.featured? %> · <span class="text-warning-emphasis"><i class="bi bi-star-fill" aria-hidden="true"></i> Featured</span><% end %>
+        </p>
+
+        <div class="d-flex gap-2 mb-3"><%= render "favorites/button", listing: @listing %></div>
+
+        <div class="border rounded p-3 mb-3 bg-body-tertiary">
+          <div class="fw-semibold"><i class="bi bi-shop" aria-hidden="true"></i> <%= @listing.user.display_name %></div>
+          <div class="small text-body-secondary"><%= @listing.user.city %></div>
+        </div>
+
+        <% if can?(:update, @listing) %>
+          <%= render "owner_panel", listing: @listing %>
+        <% elsif user_signed_in? %>
+          <%= render "inquiries/form", listing: @listing, inquiry: @inquiry %>
+        <% else %>
+          <%= link_to "Sign in to contact the seller", new_user_session_path, class: "btn btn-primary w-100" %>
+        <% end %>
+      </div>
+
+      <div class="card card-body shadow-sm mt-4">
+        <h2 class="h6">Loan estimate</h2>
+        <div data-react-component="LoanCalculator" data-props="<%= { price: @listing.price }.to_json %>">
+          <p class="small text-body-secondary mb-0">Enable JavaScript to estimate monthly payments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if @similar.any? %>
+    <section class="mt-5" aria-labelledby="similar-heading">
+      <h2 id="similar-heading" class="h4 mb-3">Similar <%= @listing.car_model.full_name %> cars</h2>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <% @similar.each do |listing| %>
+          <div class="col"><%= render "card", listing: listing %></div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

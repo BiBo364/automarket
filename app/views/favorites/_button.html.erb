@@ -1,0 +1,18 @@
+<%# locals: (listing:, compact: false) %>
+<%= tag.div id: dom_id(listing, :favorite) do %>
+  <% if user_signed_in? %>
+    <% saved = favorite_ids.include?(listing.id) %>
+    <%= button_to listing_favorite_path(listing), method: (saved ? :delete : :post),
+          class: [ "btn", (compact ? "btn-light btn-sm rounded-circle shadow-sm" : "btn-outline-danger"), ("active" if saved && !compact) ],
+          aria: { pressed: saved, label: (saved ? "Remove from saved cars" : "Save this car") },
+          form: { data: { turbo_stream: true } } do %>
+      <i class="bi <%= saved ? "bi-heart-fill" : "bi-heart" %> text-danger" aria-hidden="true"></i>
+      <% unless compact %><%= saved ? "Saved" : "Save" %> · <%= listing.favorites_count %><% end %>
+    <% end %>
+  <% else %>
+    <%= link_to new_user_session_path, class: [ "btn", (compact ? "btn-light btn-sm rounded-circle shadow-sm" : "btn-outline-danger") ],
+          aria: { label: "Sign in to save this car" } do %>
+      <i class="bi bi-heart text-danger" aria-hidden="true"></i><% unless compact %> Save<% end %>
+    <% end %>
+  <% end %>
+<% end %>

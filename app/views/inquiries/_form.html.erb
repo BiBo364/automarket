@@ -1,0 +1,24 @@
+<%# locals: (listing:, inquiry:) %>
+<%= form_with model: [ listing, inquiry ], class: "vstack gap-2" do |f| %>
+  <h2 class="h6 mb-1">Contact the seller</h2>
+  <div>
+    <%= f.label :name, class: "form-label small" %>
+    <%= f.text_field :name, class: "form-control form-control-sm", required: true, autocomplete: "name" %>
+  </div>
+  <div class="row g-2">
+    <div class="col-7">
+      <%= f.label :email, class: "form-label small" %>
+      <%= f.email_field :email, class: "form-control form-control-sm", required: true, autocomplete: "email" %>
+    </div>
+    <div class="col-5">
+      <%= f.label :phone, class: "form-label small" %>
+      <%= f.telephone_field :phone, class: "form-control form-control-sm", autocomplete: "tel" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :message, class: "form-label small" %>
+    <%= f.text_area :message, rows: 3, class: "form-control form-control-sm", required: true, maxlength: 2000,
+                    value: inquiry.message || "Hi, is the #{listing.title} still available? I'd like to arrange a viewing." %>
+  </div>
+  <%= f.submit "Send message", class: "btn btn-primary" %>
+<% end %>

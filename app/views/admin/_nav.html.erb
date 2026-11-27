@@ -1,0 +1,6 @@
+<ul class="nav nav-pills mb-4">
+  <li class="nav-item"><%= nav_link "Overview", admin_root_path %></li>
+  <li class="nav-item"><%= nav_link "Listings", admin_listings_path %></li>
+  <li class="nav-item"><%= nav_link "Users", admin_users_path %></li>
+  <li class="nav-item"><%= link_to "Sidekiq", "/admin/sidekiq", class: "nav-link", data: { turbo: false } %></li>
+</ul>

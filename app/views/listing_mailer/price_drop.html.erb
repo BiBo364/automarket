@@ -1,0 +1,6 @@
+<h2>Good news, <%= @user.name %>!</h2>
+<p>A car you saved just got cheaper:</p>
+<p><strong><%= @listing.title %></strong><br>
+  <s><%= vnd(@old_price) %></s> → <strong><%= vnd(@new_price) %></strong>
+  (<%= vnd(@old_price - @new_price) %> less)</p>
+<p><%= link_to "See the listing", listing_url(@listing) %></p>

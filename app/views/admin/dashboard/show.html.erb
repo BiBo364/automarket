@@ -1,0 +1,65 @@
+<% meta title: "Admin", noindex: true %>
+<div class="container">
+  <h1 class="h3">Admin</h1>
+  <%= render "admin/nav" %>
+
+  <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+    <% { "Users" => @kpis[:users], "Dealers" => @kpis[:dealers], "Published listings" => @kpis[:published],
+         "Revenue (featured)" => vnd(@kpis[:revenue]), "Inquiries (30 days)" => @kpis[:inquiries_30d] }.each do |label, value| %>
+      <div class="col"><div class="card card-body shadow-sm h-100">
+        <div class="small text-body-secondary"><%= label %></div><div class="fs-4 fw-bold"><%= value %></div>
+      </div></div>
+    <% end %>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="card card-body shadow-sm h-100">
+      <h2 class="h6">Published listings by make</h2>
+      <%= bar_chart @listings_by_make, height: "260px", colors: [ "#0d6efd" ] %>
+    </div></div>
+    <div class="col-lg-6"><div class="card card-body shadow-sm h-100">
+      <h2 class="h6">Average asking price by body type (million ₫)</h2>
+      <%= column_chart @avg_price_by_body, height: "260px", colors: [ "#fd7e14" ], suffix: "M" %>
+    </div></div>
+    <div class="col-lg-6"><div class="card card-body shadow-sm h-100">
+      <h2 class="h6">New listings per week</h2>
+      <%= line_chart @listings_per_week, height: "240px", colors: [ "#198754" ] %>
+    </div></div>
+    <div class="col-lg-6"><div class="card card-body shadow-sm h-100">
+      <h2 class="h6">Featured revenue per month (₫)</h2>
+      <%= column_chart @revenue_per_month, height: "240px", colors: [ "#6f42c1" ], thousands: "." %>
+    </div></div>
+  </div>
+
+  <div class="row g-3">
+    <section class="col-lg-7" aria-labelledby="top-dealers">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white"><h2 id="top-dealers" class="h6 mb-0">Top dealers <span class="small text-body-secondary fw-normal">(raw SQL: JOIN + aggregated subquery)</span></h2></div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">Dealer</th><th scope="col" class="text-end">Listings</th><th scope="col" class="text-end">Live</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">Inquiries</th></tr></thead>
+            <tbody>
+              <% @top_dealers.each do |row| %>
+                <tr><td><%= row.dealer %></td><td class="text-end"><%= row.listings_count %></td><td class="text-end"><%= row.published_count %></td>
+                  <td class="text-end"><%= number_with_delimiter(row.views) %></td><td class="text-end"><%= row.inquiries %></td></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="col-lg-5" aria-labelledby="payments-heading">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white"><h2 id="payments-heading" class="h6 mb-0">Recent payments</h2></div>
+        <ul class="list-group list-group-flush small">
+          <% @recent_payments.each do |payment| %>
+            <li class="list-group-item d-flex justify-content-between">
+              <span><%= payment.user.display_name %><br><span class="text-body-secondary"><%= payment.listing.title.truncate(32) %></span></span>
+              <span class="text-end"><%= vnd(payment.amount) %><br><span class="badge <%= payment.paid? ? "text-bg-success" : "text-bg-light border" %>"><%= payment.status %></span></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
